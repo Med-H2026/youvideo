@@ -1,22 +1,34 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import '../css/videoPlayer.css'
-import video from '../assets/video.mp4'
 import like_icon from '../assets/like.png'
 import dislike_icon from '../assets/dislike.png'
 import save_icon from '../assets/save.png'
 import share_icon from '../assets/share.png'
 import anis from '../assets/anis.jpeg'
+import { API_KEY } from '../api'
+import { numberConverter } from '../api'
+import moment from 'moment'
 
-const VideoPlayer = () => {
+const VideoPlayer = ({videoId}) => {
+  const [videoData,setVideoData] = useState(null);
+  const getVideoData = async()=>{
+    const video_url = `https://youtube.googleapis.com/youtube/v3/videos?part=snippet%2CcontentDetails%2Cstatistics&id=${videoId}&key=${API_KEY}`;
+    await fetch(video_url).then(res=>res.json()).then(data=>setVideoData(data.items[0]));
+  }
+  useEffect(()=>{
+    getVideoData();
+  },[])
   return (
     <div className='play-video'>
         <div className="video-card">
-        <iframe src={video} frameBorder="0" autoPlay controls muted></iframe>
-        <h3>Meme Tonight</h3>
+        <iframe src={`https://www.youtube.com/embed/${videoId}`} frameBorder="0" allow="accelerometer; 
+        autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; 
+        web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+        <h3>{videoData?videoData.snippet.title:''}</h3>
         <div className="video-info">
-          <p>193K views &bull; 3 days ago</p>
+          <p>{videoData?numberConverter(videoData.statistics.viewCount):''} views &bull; {videoData?moment(videoData.snippet.publishedAt).fromNow():''}</p>
           <div className="video-stats">
-              <img src={like_icon} alt="" /><span>7K</span>
+              <img src={like_icon} alt="" /><span>{videoData?numberConverter(videoData.statistics.likeCount):''}</span>
               <img src={dislike_icon} alt="" /><span></span>
               <img src={share_icon} alt="" /><span>Share</span>
               <img src={save_icon} alt="" /><span>Save</span>
