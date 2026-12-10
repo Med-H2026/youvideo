@@ -13,17 +13,34 @@ const VideoPlayer = ({videoId}) => {
   const [videoData,setVideoData] = useState(null);
   const getVideoData = async()=>{
     const video_url = `https://youtube.googleapis.com/youtube/v3/videos?part=snippet%2CcontentDetails%2Cstatistics&id=${videoId}&key=${API_KEY}`;
-    await fetch(video_url).then(res=>res.json()).then(data=>setVideoData(data.items[0]));
+    await fetch(video_url).then(res=>res.json()).then(data=>{
+      if(data.items && data.items.length>0){
+          setVideoData(data.items[0]);
+      }      
+    });
+  }
+  const [channelData,setChannelData] = useState(null);
+  const getChannelData = async() =>{
+    if(!videoData?.snippet?.channelId) return;
+    const channel_url = `https://youtube.googleapis.com/youtube/v3/channels?part=snippet%2CcontentDetails%2Cstatistics&id=${videoData.snippet.channelId}&key=${API_KEY}`;       
+      await fetch(channel_url).then(res=>res.json()).then(data=>{
+        if(data.items && data.items.length > 0){
+          setChannelData(data.items[0]);
+        }        
+      });
+    
   }
   useEffect(()=>{
     getVideoData();
-  },[])
+  },[videoId])
+  useEffect(()=>{
+    getChannelData();
+  },[videoData])
+  
   return (
     <div className='play-video'>
         <div className="video-card">
-        <iframe src={`https://www.youtube.com/embed/${videoId}`} frameBorder="0" allow="accelerometer; 
-        autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; 
-        web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+        <iframe src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1`} frameBorder="0" allow="accelerometer; autoplay;clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
         <h3>{videoData?videoData.snippet.title:''}</h3>
         <div className="video-info">
           <p>{videoData?numberConverter(videoData.statistics.viewCount):''} views &bull; {videoData?moment(videoData.snippet.publishedAt).fromNow():''}</p>
@@ -33,26 +50,23 @@ const VideoPlayer = ({videoId}) => {
               <img src={share_icon} alt="" /><span>Share</span>
               <img src={save_icon} alt="" /><span>Save</span>
           </div>
-
         </div>
       </div>
       <hr/>
       <div className="publisher">
         <div className="channel-details">
-          <img src={anis} alt="" />
+          {channelData && <img src={channelData.snippet.thumbnails.medium.url} alt="" />}
           <div className="info">
-              <h2>Sean Rii-Topic</h2>
-              <h3>2K Subscribers</h3>
+              <h2>{videoData?videoData.snippet.channelTitle:''}</h2>
+              <h3>{channelData?numberConverter(channelData.statistics.subscriberCount):"1M"} Subscribers</h3>
           </div>
           <button>Subscribe</button>
         </div>
       </div>
       <div className="video-description">
-          <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Iure delectus voluptatibus ipsum 
-            libero ipsa aliquam! Provident, deleniti mollitia dignissimos saepe dolor error quisquam
-            quibusdam, libero obcaecati, quae aspernatur architecto ut!</p>
+          <p>{videoData?videoData.snippet.description.slice(0,450):''}</p>
           <hr/>
-          <h4>367 Comments</h4>
+          <h4>{videoData?numberConverter(videoData.statistics.commentCount):''} Comments</h4>
           <div className="comment">
               <img src={anis} alt="" />
               <div>

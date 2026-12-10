@@ -7,13 +7,14 @@ import upload_icon from '../assets/upload.png'
 import more_icon from '../assets/more.png'
 import notification_icon from '../assets/notification.png'
 import anis from '../assets/anis.jpeg'
+import { Link } from 'react-router-dom'
 
 const Navbar = ({setSidebar}) => {
   return (
     <nav>
         <div className="navbar-left">
             <img src={menu_icon} alt="menu image" onClick={()=>setSidebar(prev=>prev===false?true:false)} className='menu-icon'/>
-            <img src={logo} alt="youVideo logo" className='logo' />
+            <Link to='/'><img src={logo} alt="youVideo logo" className='logo' /></Link>
         </div>
         <div className="navbar-middle">
             <input type="text" placeholder='Search' />
