@@ -40,6 +40,12 @@ nav{
 .navbar-middle input::placeholder{
     font-size: 14px;
 }
+.navbar-middle button{
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
 .navbar-middle img{
     position: absolute;
     right: 10px;
