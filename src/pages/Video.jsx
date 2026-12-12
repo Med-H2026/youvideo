@@ -9,7 +9,7 @@ const Video = () => {
   return (
     <div className='play-container'>
       <VideoPlayer videoId={videoId}/>
-      <Recommended/>
+      <Recommended key={videoId} categoryId={categoryId}/>
     </div>
   )
 }
