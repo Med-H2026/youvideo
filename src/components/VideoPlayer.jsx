@@ -8,8 +8,10 @@ import anis from '../assets/anis.jpeg'
 import { API_KEY } from '../api'
 import { numberConverter } from '../api'
 import moment from 'moment'
+import { useParams } from 'react-router-dom'
 
-const VideoPlayer = ({videoId}) => {
+const VideoPlayer = () => {
+  const {videoId} = useParams();
   const [videoData,setVideoData] = useState(null);
   const getVideoData = async()=>{
     const video_url = `https://youtube.googleapis.com/youtube/v3/videos?part=snippet%2CcontentDetails%2Cstatistics&id=${videoId}&key=${API_KEY}`;
@@ -20,6 +22,7 @@ const VideoPlayer = ({videoId}) => {
     });
   }
   const [channelData,setChannelData] = useState(null);
+  const [commentData,setCommentData] = useState([]);
   const getChannelData = async() =>{
     if(!videoData?.snippet?.channelId) return;
     const channel_url = `https://youtube.googleapis.com/youtube/v3/channels?part=snippet%2CcontentDetails%2Cstatistics&id=${videoData.snippet.channelId}&key=${API_KEY}`;       
@@ -28,6 +31,10 @@ const VideoPlayer = ({videoId}) => {
           setChannelData(data.items[0]);
         }        
       });
+
+    //fetching for comments
+    const comment_url = `https://youtube.googleapis.com/youtube/v3/commentThreads?part=snippet%2Creplies&videoId=${videoId}&key=${API_KEY}`;
+    await fetch(comment_url).then(res=>res.json()).then(data=>setCommentData(data.items));
     
   }
   useEffect(()=>{
@@ -67,15 +74,20 @@ const VideoPlayer = ({videoId}) => {
           <p>{videoData?videoData.snippet.description.slice(0,450):''}</p>
           <hr/>
           <h4>{videoData?numberConverter(videoData.statistics.commentCount):''} Comments</h4>
-          <div className="comment">
-              <img src={anis} alt="" />
-              <div>
-                <h2>@Anis</h2><span>2 hours ago</span>
-                <p>banger</p>
-                <img src={like_icon} alt="" /><span className='like-count'>0</span>
-                <img src={dislike_icon} alt="" />
-              </div>              
-          </div>
+          {commentData.map((comment,index)=>{
+            return(
+              <div className="comment" key={index}>
+                <img src={comment.snippet.topLevelComment.snippet.authorProfileImageUrl} alt="" />
+                <div>
+                  <h2>{comment.snippet.topLevelComment.snippet.authorDisplayName}</h2><span>{moment(comment.snippet.topLevelComment.snippet.publishedAt).fromNow()}</span>
+                  <p>{comment.snippet.topLevelComment.snippet.textDisplay}</p>
+                  <img src={like_icon} alt="" /><span className='like-count'>{numberConverter(comment.snippet.topLevelComment.snippet.likeCount)}</span>
+                  <img src={dislike_icon} alt="" />
+                </div>              
+              </div>
+            )
+          })}
+          
       </div>
       
     </div>
