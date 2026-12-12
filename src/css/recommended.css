@@ -26,3 +26,11 @@
     color: #414040;
     margin-bottom: 5px;
 }
+@media (max-width: 900px) {
+    .recommended{
+        flex-basis: 100%;
+    }
+    .recommended .vid-info{
+        margin-left: 15px;
+    }
+}
